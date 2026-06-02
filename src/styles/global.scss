@@ -1,0 +1,120 @@
+/**
+ * 艺百艺音乐 — 全局样式（补充）
+ * 依赖 variables.scss 和 themes/black-gold.scss
+ */
+
+// ========================================
+//   价格文字
+// ========================================
+
+.price {
+  font-weight: $font-semibold;
+  color: $text-primary;
+  letter-spacing: -0.5rpx;
+}
+
+.price-unit {
+  font-size: $font-xs;
+  font-weight: $font-normal;
+  color: $text-muted;
+}
+
+// ========================================
+//   图标容器
+// ========================================
+
+.icon-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: $radius-lg;
+  background: $color-black-soft;
+  flex-shrink: 0;
+}
+
+.icon-box-dark  { background: $primary; color: $text-white; }
+.icon-box-gold  { background: $color-gold-soft; color: $color-gold; }
+.icon-box-purple { background: $color-purple-soft; color: $color-purple; }
+
+// ========================================
+//   输入框
+// ========================================
+
+.input-field {
+  width: 100%;
+  background: $bg-card;
+  border: 1px solid $border-default;
+  border-radius: $radius-lg;
+  padding: 28rpx $spacing-6;
+  font-size: $font-md;
+  color: $text-primary;
+  transition: all 0.3s ease;
+  &:focus {
+    outline: none;
+    border-color: $primary;
+    box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.08);
+  }
+  &::placeholder { color: $text-placeholder; }
+}
+
+// ========================================
+//   Tab 切换
+// ========================================
+
+.tabs-pill {
+  display: flex;
+  gap: 4rpx;
+  background: $color-black-soft;
+  padding: 4rpx;
+  border-radius: $radius-xl;
+}
+
+.tab-pill {
+  padding: 16rpx 36rpx;
+  font-size: $font-sm;
+  font-weight: $font-medium;
+  border-radius: $radius-lg;
+  color: $text-muted;
+  transition: all 0.3s ease;
+  &.active {
+    background: $bg-card;
+    color: $text-primary;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  }
+}
+
+// ========================================
+//   底部导航
+// ========================================
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(20px);
+  border-top: 1px solid $border-default;
+  padding-bottom: env(safe-area-inset-bottom);
+  z-index: $z-tabbar;
+}
+
+.nav-items {
+  display: flex;
+  height: 100rpx;
+}
+
+.nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4rpx;
+  color: $text-muted;
+  font-size: $font-xs;
+  transition: all 0.3s ease;
+  &.active {
+    color: $primary;
+  }
+}

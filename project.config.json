@@ -1,0 +1,31 @@
+{
+    "miniprogramRoot": "dist/build/mp-weixin/",
+    "cloudfunctionRoot": "cloud/functions/",
+    "projectname": "yibaiyi-music",
+    "description": "艺百艺音乐 - 音乐老师展示与撮合平台",
+    "appid": "wx1983bf8ec08c183c",
+    "setting": {
+        "urlCheck": false,
+        "es6": true,
+        "enhance": true,
+        "postcss": true,
+        "minified": true,
+        "babelSetting": {
+            "ignore": [],
+            "disablePlugins": [],
+            "outputPath": ""
+        }
+    },
+    "condition": {},
+    "compileType": "miniprogram",
+    "libVersion": "3.16.1",
+    "srcMiniprogramRoot": "dist/dev/mp-weixin/",
+    "packOptions": {
+        "ignore": [],
+        "include": []
+    },
+    "editorSetting": {
+        "tabIndent": "insertSpaces",
+        "tabSize": 4
+    }
+}

@@ -1,0 +1,372 @@
+/**
+ * 艺百艺音乐 — 黑金主题
+ * 复刻自 zip(2) globals.css
+ */
+
+// ========================================
+//   卡片系统
+// ========================================
+
+.card {
+  background: $bg-card;
+  border: 1px solid $border-default;
+  border-radius: $radius-xl;
+  box-shadow: $shadow-card;
+  transition: all 0.4s $ease-in-out;
+}
+
+.card-gold {
+  @extend .card;
+  border-color: $border-gold;
+}
+
+.card-interactive {
+  @extend .card;
+  &:active {
+    border-color: $primary;
+    box-shadow: $shadow-card-hover;
+    transform: translateY(-2rpx);
+  }
+}
+
+.card-dark {
+  background: linear-gradient(135deg, #18181B 0%, #27272A 100%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: $radius-xl;
+  color: white;
+}
+
+// ========================================
+//   按钮系统
+// ========================================
+
+.btn-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $spacing-2;
+  background: $primary;
+  color: $text-white;
+  font-weight: $font-semibold;
+  font-size: $font-md;
+  padding: 28rpx 64rpx;
+  border-radius: $radius-full;
+  border: none;
+  box-shadow: $shadow-btn;
+  transition: all 0.4s $ease-in-out;
+  &:active {
+    box-shadow: $shadow-btn-hover;
+    transform: scale(0.97);
+  }
+}
+
+.btn-gold {
+  @extend .btn-cta;
+  background: linear-gradient(135deg, $color-gold 0%, #C4A030 100%);
+  color: $primary;
+  box-shadow: 0 4px 14px rgba(212, 175, 55, 0.35);
+}
+
+.btn-outline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: $primary;
+  font-weight: $font-medium;
+  font-size: $font-sm;
+  padding: 16rpx 40rpx;
+  border-radius: $radius-lg;
+  border: 1.5px solid $primary;
+  &:active {
+    background: $primary;
+    color: $text-white;
+  }
+}
+
+.btn-outline-gold {
+  @extend .btn-outline;
+  color: $color-gold;
+  border-color: $color-gold;
+  &:active {
+    background: $color-gold;
+    color: $primary;
+  }
+}
+
+.btn-sm {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: $primary;
+  color: $text-white;
+  font-weight: $font-medium;
+  font-size: $font-xs;
+  padding: 12rpx 28rpx;
+  border-radius: $radius-lg;
+  border: none;
+}
+
+// ========================================
+//   标签系统
+// ========================================
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4rpx;
+  padding: 6rpx 16rpx;
+  font-size: $font-xs;
+  font-weight: $font-medium;
+  border-radius: $radius-sm;
+}
+
+.tag-gold    { background: $color-gold-soft; color: $text-gold; border: 1px solid $border-gold; }
+.tag-dark    { background: $primary; color: $text-white; }
+.tag-purple  { background: $color-purple-soft; color: $color-purple; }
+.tag-success { background: $color-success-soft; color: $color-success; }
+.tag-warning { background: $color-warning-soft; color: $color-warning; }
+.tag-error   { background: $color-error-soft; color: $color-error; }
+
+// ========================================
+//   状态标签
+// ========================================
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4rpx;
+  padding: 6rpx 16rpx;
+  border-radius: $radius-sm;
+  font-size: $font-xs;
+  font-weight: $font-medium;
+}
+
+.status-pending   { background: $color-warning-soft; color: $color-warning; }
+.status-contacted { background: $color-purple-soft; color: $color-purple; }
+.status-matched   { background: $color-success-soft; color: $color-success; }
+.status-rejected  { background: $color-error-soft; color: $color-error; }
+
+// ========================================
+//   搜索框
+// ========================================
+
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: $spacing-3;
+  background: $bg-card;
+  border: 1px solid $border-default;
+  border-radius: $radius-xl;
+  padding: $spacing-4 $spacing-6;
+  input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    font-size: $font-sm;
+    color: $text-primary;
+    &::placeholder { color: $text-muted; }
+  }
+}
+
+// ========================================
+//   弹窗系统
+// ========================================
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(8px);
+  z-index: $z-overlay;
+}
+
+.modal-content {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: calc(100% - 96rpx);
+  max-width: 640rpx;
+  background: $bg-card;
+  border-radius: $radius-2xl;
+  padding: $spacing-10;
+  z-index: $z-modal;
+  box-shadow: $shadow-modal;
+}
+
+.modal-bottom {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: $bg-card;
+  border-radius: $radius-2xl $radius-2xl 0 0;
+  padding: $spacing-6;
+  padding-bottom: calc($spacing-6 + env(safe-area-inset-bottom));
+  z-index: $z-modal;
+  box-shadow: $shadow-modal;
+}
+
+// ========================================
+//   分割线
+// ========================================
+
+.divider {
+  height: 1rpx;
+  background: $border-light;
+}
+
+.divider-section {
+  height: 16rpx;
+  background: $bg-page;
+}
+
+// ========================================
+//   头像
+// ========================================
+
+.avatar {
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.avatar-lg {
+  width: 120rpx;
+  height: 120rpx;
+}
+
+.avatar-md {
+  width: 80rpx;
+  height: 80rpx;
+}
+
+.avatar-sm {
+  width: 56rpx;
+  height: 56rpx;
+}
+
+// ========================================
+//   空状态
+// ========================================
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 120rpx $spacing-6;
+}
+
+.empty-title {
+  font-size: $font-lg;
+  font-weight: $font-semibold;
+  color: $text-primary;
+  margin-top: $spacing-6;
+}
+
+.empty-desc {
+  font-size: $font-sm;
+  color: $text-muted;
+  margin-top: $spacing-2;
+}
+
+// ========================================
+//   骨架屏
+// ========================================
+
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    $color-black-soft 25%,
+    $border-default 50%,
+    $color-black-soft 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: $radius-sm;
+}
+
+@keyframes shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+// ========================================
+//   动画
+// ========================================
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(30rpx); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.92); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+.animate-fadeIn  { animation: fadeIn 0.4s ease forwards; }
+.animate-slideUp { animation: slideUp 0.5s ease forwards; }
+.animate-scaleIn { animation: scaleIn 0.4s ease forwards; }
+
+// 交错动画
+.stagger-1 { animation-delay: 0.05s; opacity: 0; }
+.stagger-2 { animation-delay: 0.1s;  opacity: 0; }
+.stagger-3 { animation-delay: 0.15s; opacity: 0; }
+.stagger-4 { animation-delay: 0.2s;  opacity: 0; }
+.stagger-5 { animation-delay: 0.25s; opacity: 0; }
+
+// ========================================
+//   工具类
+// ========================================
+
+.flex          { display: flex; }
+.flex-center   { display: flex; align-items: center; justify-content: center; }
+.flex-between  { display: flex; align-items: center; justify-content: space-between; }
+.flex-1        { flex: 1; min-width: 0; }
+.text-center   { text-align: center; }
+.text-right    { text-align: right; }
+
+.text-primary    { color: $text-primary; }
+.text-secondary  { color: $text-secondary; }
+.text-muted      { color: $text-muted; }
+.text-gold       { color: $color-gold; }
+.text-white      { color: $text-white; }
+
+.text-xs  { font-size: $font-xs; }
+.text-sm  { font-size: $font-sm; }
+.text-md  { font-size: $font-md; }
+.text-lg  { font-size: $font-lg; }
+.text-xl  { font-size: $font-xl; }
+.text-2xl { font-size: $font-2xl; }
+
+.font-medium   { font-weight: $font-medium; }
+.font-semibold { font-weight: $font-semibold; }
+.font-bold     { font-weight: $font-bold; }
+
+.line-clamp-1 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.line-clamp-2 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}

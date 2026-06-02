@@ -1,0 +1,165 @@
+/**
+ * 艺百艺音乐 — 黑金主题 Design Tokens
+ * 复刻自 zip(2) 设计标杆
+ *
+ * 使用方式: 所有样式文件通过 vite.config.js 自动注入，无需手动 import
+ */
+
+// ========================================
+//   品牌色
+// ========================================
+
+// 黑色系（主色）
+$color-black:       #18181B;
+$color-black-light: #27272A;
+$color-black-soft:  #F4F4F5;
+
+// 金色系（强调）
+$color-gold:        #D4AF37;
+$color-gold-light:  #E5C158;
+$color-gold-soft:   #FAF7F0;
+
+// 紫色系（第二强调）
+$color-purple:      #7C3AED;
+$color-purple-light:#8B5CF6;
+$color-purple-soft: #F5F3FF;
+
+// ========================================
+//   功能色
+// ========================================
+
+$color-success:       #059669;
+$color-success-soft:  #ECFDF5;
+$color-warning:       #D97706;
+$color-warning-soft:  #FFFBEB;
+$color-error:         #DC2626;
+$color-error-soft:    #FEF2F2;
+
+// ========================================
+//   背景色
+// ========================================
+
+$bg-page:     #FAFAFA;
+$bg-card:     #FFFFFF;
+$bg-muted:    #F4F4F5;
+$bg-hover:    #FAFAFA;
+
+// ========================================
+//   文字色
+// ========================================
+
+$text-primary:     #18181B;
+$text-secondary:   #52525B;
+$text-muted:       #71717A;
+$text-placeholder: #A1A1AA;
+$text-white:       #FFFFFF;
+$text-gold:        #92702A;
+
+// ========================================
+//   边框色
+// ========================================
+
+$border-default: #E4E4E7;
+$border-gold:    rgba(212, 175, 55, 0.3);
+$border-light:   #F2F2F7;
+
+// ========================================
+//   圆角
+// ========================================
+
+$radius-xs:  4rpx;
+$radius-sm:  8rpx;
+$radius-md:  12rpx;
+$radius-lg:  16rpx;
+$radius-xl:  20rpx;
+$radius-2xl: 24rpx;
+$radius-3xl: 32rpx;
+$radius-full: 9999rpx;
+
+// ========================================
+//   阴影
+// ========================================
+
+$shadow-card:
+  0 1px 3px rgba(0, 0, 0, 0.04);
+$shadow-card-hover:
+  0 8px 30px rgba(0, 0, 0, 0.08),
+  0 4px 12px rgba(0, 0, 0, 0.04);
+$shadow-gold:
+  0 1px 3px rgba(0, 0, 0, 0.04);
+$shadow-gold-hover:
+  0 8px 30px rgba(212, 175, 55, 0.12),
+  0 4px 12px rgba(0, 0, 0, 0.04);
+$shadow-btn:
+  0 4px 14px rgba(0, 0, 0, 0.25);
+$shadow-btn-hover:
+  0 8px 30px rgba(0, 0, 0, 0.3),
+  0 0 0 1px rgba(212, 175, 55, 0.5);
+$shadow-modal:
+  0 25px 80px rgba(0, 0, 0, 0.25);
+
+// ========================================
+//   间距
+// ========================================
+
+$spacing-1: 4rpx;
+$spacing-2: 8rpx;
+$spacing-3: 12rpx;
+$spacing-4: 16rpx;
+$spacing-5: 20rpx;
+$spacing-6: 24rpx;
+$spacing-8: 32rpx;
+$spacing-10: 40rpx;
+$spacing-12: 48rpx;
+
+// ========================================
+//   字体大小
+// ========================================
+
+$font-xs: 20rpx;
+$font-sm: 24rpx;
+$font-md: 28rpx;
+$font-lg: 32rpx;
+$font-xl: 36rpx;
+$font-2xl: 44rpx;
+$font-3xl: 56rpx;
+
+// ========================================
+//   字重
+// ========================================
+
+$font-light:  300;
+$font-normal: 400;
+$font-medium: 500;
+$font-semibold: 600;
+$font-bold: 700;
+
+// ========================================
+//   动画
+// ========================================
+
+$duration-fast: 150ms;
+$duration-normal: 300ms;
+$duration-slow: 500ms;
+$ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+$ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+
+// ========================================
+//   层级
+// ========================================
+
+$z-tabbar:   50;
+$z-sticky:   100;
+$z-overlay:  300;
+$z-modal:    400;
+$z-toast:    600;
+
+// ========================================
+//   便捷别名
+// ========================================
+
+$primary: $color-black;
+$primary-light: $color-black-light;
+$primary-soft: $color-black-soft;
+$accent: $color-gold;
+$accent-soft: $color-gold-soft;

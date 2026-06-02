@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>艺百艺音乐 · 管理后台</title>
+<style>
+/* ========== 黑金主题 ========== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#FAFAFA;--card:#FFFFFF;--black:#18181B;--gold:#D4AF37;--gold-soft:#FAF7F0;
+  --text:#18181B;--text2:#52525B;--muted:#71717A;--border:#E4E4E7;--success:#059669;
+  --warn:#D97706;--error:#DC2626;--radius:12px;--shadow:0 1px 3px rgba(0,0,0,0.04);
+}
+body{font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh}
+
+/* Login */
+.login-wrap{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px}
+.login-box{background:var(--card);border-radius:20px;padding:48px 40px;width:100%;max-width:400px;box-shadow:0 25px 80px rgba(0,0,0,0.1);text-align:center}
+.login-box h1{font-size:28px;margin-bottom:4px}
+.login-box p{color:var(--muted);font-size:14px;margin-bottom:32px}
+.login-box input{width:100%;padding:14px 16px;border:1px solid var(--border);border-radius:10px;font-size:15px;margin-bottom:12px;outline:none;transition:border-color .2s}
+.login-box input:focus{border-color:var(--black)}
+.login-box button{width:100%;padding:14px;background:var(--black);color:#fff;border:none;border-radius:10px;font-size:16px;font-weight:600;cursor:pointer;margin-top:8px;transition:all .2s}
+.login-box button:hover{box-shadow:0 4px 14px rgba(0,0,0,0.25)}
+.login-box button:disabled{opacity:.6;cursor:default}
+.login-error{color:var(--error);font-size:13px;margin-top:8px;display:none}
+
+/* Layout */
+.app{display:none;min-height:100vh}
+.app.active,.login-wrap.active{display:flex}
+.login-wrap{display:none}
+.sidebar{width:220px;background:var(--black);color:#fff;padding:24px 0;position:fixed;top:0;left:0;bottom:0;overflow-y:auto;z-index:100}
+.side-logo{padding:0 24px 24px;font-size:20px;font-weight:700;letter-spacing:1px;border-bottom:1px solid rgba(255,255,255,0.1);margin-bottom:8px}
+.side-logo span{color:var(--gold)}
+.side-nav{padding:8px 12px}
+.side-item{display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:8px;color:rgba(255,255,255,0.6);cursor:pointer;transition:all .2s;font-size:14px;margin-bottom:2px}
+.side-item:hover{background:rgba(255,255,255,0.08);color:#fff}
+.side-item.active{background:rgba(255,255,255,0.12);color:var(--gold);font-weight:600}
+.side-item svg{width:18px;height:18px;flex-shrink:0}
+.side-footer{padding:16px 24px;border-top:1px solid rgba(255,255,255,0.1);margin-top:auto;position:absolute;bottom:0;left:0;right:0}
+.side-footer button{width:100%;padding:10px;background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.7);border:none;border-radius:8px;cursor:pointer;font-size:13px;transition:all .2s}
+.side-footer button:hover{background:rgba(255,255,255,0.15);color:#fff}
+
+.main{margin-left:220px;padding:32px;width:calc(100% - 220px)}
+.page-title{font-size:24px;font-weight:700;margin-bottom:4px}
+.page-sub{font-size:13px;color:var(--muted);margin-bottom:24px}
+
+/* Tabs */
+.tabs{display:flex;gap:4px;background:var(--border);padding:4px;border-radius:12px;margin-bottom:24px;width:fit-content}
+.tab{padding:8px 20px;border-radius:10px;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;transition:all .2s;border:none;background:none}
+.tab.active{background:var(--card);color:var(--text);box-shadow:var(--shadow)}
+.tab .count{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:10px;font-size:11px;background:var(--border)}
+.tab.active .count{background:var(--gold-soft);color:#92702A}
+
+/* Table */
+.data-table{width:100%;background:var(--card);border-radius:var(--radius);border:1px solid var(--border);overflow:hidden}
+.data-table table{width:100%;border-collapse:collapse}
+.data-table th{text-align:left;padding:14px 16px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);background:var(--bg);border-bottom:1px solid var(--border)}
+.data-table td{padding:14px 16px;font-size:14px;border-bottom:1px solid var(--border)}
+.data-table tr:last-child td{border-bottom:none}
+.data-table tr:hover td{background:#fafafa}
+
+/* Badge */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:6px;font-size:12px;font-weight:500}
+.badge-pending{background:#FFFBEB;color:var(--warn)}
+.badge-contacted{background:#F5F3FF;color:#7C3AED}
+.badge-matched{background:#ECFDF5;color:var(--success)}
+.badge-rejected{background:#FEF2F2;color:var(--error)}
+.badge-approved{background:#ECFDF5;color:var(--success)}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;border:none;transition:all .2s}
+.btn-sm{padding:6px 12px;font-size:12px}
+.btn-primary{background:var(--black);color:#fff}
+.btn-primary:hover{box-shadow:0 4px 14px rgba(0,0,0,0.2)}
+.btn-success{background:var(--success);color:#fff}
+.btn-danger{background:var(--error);color:#fff}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--text2)}
+.btn-outline:hover{border-color:var(--black)}
+.btn-gold{background:linear-gradient(135deg,var(--gold),#C4A030);color:var(--black);font-weight:600}
+
+/* Cards */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+.stat-num{font-size:32px;font-weight:700;letter-spacing:-0.5px}
+.stat-label{font-size:13px;color:var(--muted);margin-top:4px}
+
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal-box{background:var(--card);border-radius:16px;padding:28px;width:100%;max-width:480px;max-height:90vh;overflow-y:auto;box-shadow:0 25px 80px rgba(0,0,0,0.2)}
+.modal-box h2{font-size:20px;margin-bottom:16px}
+.modal-box textarea{width:100%;min-height:100px;padding:12px;border:1px solid var(--border);border-radius:8px;font-size:14px;resize:vertical;outline:none;font-family:inherit}
+.modal-box textarea:focus{border-color:var(--black)}
+.modal-actions{display:flex;gap:10px;margin-top:16px;justify-content:flex-end}
+.modal-box img{max-width:100%;border-radius:8px;margin:4px;border:1px solid var(--border)}
+
+/* Form */
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+.form-group input,.form-group textarea,.form-group select{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;font-size:14px;outline:none;font-family:inherit}
+.form-group input:focus,.form-group textarea:focus,.form-group select:focus{border-color:var(--black)}
+
+/* Quick reasons */
+.quick-reasons{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.quick-reason{padding:6px 14px;border-radius:16px;font-size:12px;border:1px solid var(--border);cursor:pointer;transition:all .2s;background:var(--bg)}
+.quick-reason:hover,.quick-reason.sel{border-color:var(--black);background:var(--black);color:#fff}
+
+/* Drag & Drop Upload */
+.drop-zone{border:2px dashed var(--border);border-radius:12px;padding:32px;text-align:center;cursor:pointer;transition:all .3s;background:var(--bg);margin-bottom:12px;user-select:none}
+.drop-zone:hover,.drop-zone.drag-over{border-color:var(--gold);background:var(--gold-soft)}
+.drop-zone svg{width:36px;height:36px;color:var(--muted);margin-bottom:8px}
+.drop-zone p{font-size:13px;color:var(--muted);margin:0}
+.upload-preview{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.upload-item{position:relative;width:100px;height:100px;border-radius:8px;overflow:hidden;border:2px solid var(--border);flex-shrink:0}
+.upload-item img{width:100%;height:100%;object-fit:cover}
+.upload-item .del-btn{position:absolute;top:2px;right:2px;width:22px;height:22px;background:var(--error);color:#fff;border:none;border-radius:50%;font-size:14px;line-height:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s}
+.upload-item:hover .del-btn{opacity:1}
+.upload-item.video::after{content:'▶';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.35);color:#fff;font-size:24px}
+.upload-progress{height:4px;background:var(--border);border-radius:2px;margin-top:4px;overflow:hidden}
+.upload-progress-bar{height:100%;background:var(--gold);transition:width .3s;width:0}
+.instruments-grid{display:flex;flex-wrap:wrap;gap:8px}
+.instrument-chip{padding:6px 16px;border-radius:20px;font-size:13px;border:1px solid var(--border);cursor:pointer;transition:all .2s;background:var(--bg)}
+.instrument-chip:hover{border-color:var(--black)}
+.instrument-chip.sel{background:var(--black);color:#fff;border-color:var(--black)}
+.course-plan-row{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.course-plan-row input{flex:1;min-width:100px}
+
+/* Empty */
+.empty{text-align:center;padding:60px 20px;color:var(--muted)}
+.empty svg{width:48px;height:48px;margin-bottom:12px;opacity:.4}
+
+/* Toast */
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);padding:12px 24px;background:var(--black);color:#fff;border-radius:10px;font-size:14px;z-index:300;box-shadow:0 8px 30px rgba(0,0,0,0.2);display:none}
+.toast.show{display:block;animation:slideDown .3s ease}
+@keyframes slideDown{from{opacity:0;transform:translateX(-50%) translateY(-10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+
+/* Responsive */
+@media(max-width:768px){
+  .sidebar{width:60px}
+  .side-item span,.side-logo span:last-child,.side-footer button span{display:none}
+  .side-logo{font-size:16px;text-align:center}
+  .main{margin-left:60px;width:calc(100% - 60px);padding:20px}
+  .stat-grid{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+
+<!-- ====== LOGIN ====== -->
+<div class="login-wrap active" id="loginPage">
+  <div class="login-box">
+    <h1>🎵 艺百艺音乐</h1>
+    <p>管理后台 · 运营人员登录</p>
+    <input type="text" id="loginUser" placeholder="用户名" autocomplete="username">
+    <input type="password" id="loginPass" placeholder="密码" autocomplete="current-password">
+    <button onclick="doLogin()" id="loginBtn">登 录</button>
+    <p class="login-error" id="loginError">用户名或密码错误</p>
+  </div>
+</div>
+
+<!-- ====== APP ====== -->
+<div class="app" id="appPage">
+  <!-- Sidebar -->
+  <nav class="sidebar">
+    <div class="side-logo"><span>🎵</span> <span>艺百艺</span></div>
+    <div class="side-nav">
+      <div class="side-item active" data-page="dashboard" onclick="switchPage('dashboard')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        <span>数据概览</span>
+      </div>
+      <div class="side-item" data-page="teachers" onclick="switchPage('teachers')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>老师审核</span>
+      </div>
+      <div class="side-item" data-page="consultations" onclick="switchPage('consultations')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span>咨询管理</span>
+      </div>
+      <div class="side-item" data-page="banners" onclick="switchPage('banners')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2"/><path d="M10 10l-3 6h10l-2-4-1 2z"/></svg>
+        <span>轮播图管理</span>
+      </div>
+      <div class="side-item" data-page="activities" onclick="switchPage('activities')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <span>活动管理</span>
+      </div>
+      <div class="side-item" data-page="add-teacher" onclick="switchPage('add-teacher')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+        <span>添加老师</span>
+      </div>
+    </div>
+    <div class="side-footer">
+      <button onclick="doLogout()">🚪 退出登录</button>
+    </div>
+  </nav>
+
+  <!-- Main -->
+  <main class="main" id="mainContent"></main>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+<!-- Modal container -->
+<div id="modalContainer"></div>
+
+<script src="https://static.cloudbase.net/cloudbase-js-sdk/latest/cloudbase.full.js"></script>
+<script>
+// ====== INIT ======
+const ENV_ID = 'yibaiyi-prod-d6g1bfe0z2bfba04a';
+let app, db, $, currentPage = 'dashboard';
+
+// ====== LOGIN ======
+async function doLogin() {
+  const user = document.getElementById('loginUser').value.trim();
+  const pass = document.getElementById('loginPass').value.trim();
+  if(!user||!pass) return showError('请输入用户名和密码');
+
+  const btn = document.getElementById('loginBtn');
+  btn.disabled = true; btn.textContent = '登录中...';
+
+  try {
+    app = cloudbase.init({ env: ENV_ID });
+    const auth = app.auth({ persistence: 'local' });
+    await auth.signInWithUsernameAndPassword(user, pass);
+
+    db = app.database();
+    $ = db.command;
+    document.getElementById('loginPage').classList.remove('active');
+    document.getElementById('appPage').classList.add('active');
+    switchPage('dashboard');
+  } catch(e) {
+    showError('登录失败: ' + (e.message || '用户名或密码错误'));
+  } finally {
+    btn.disabled = false; btn.textContent = '登 录';
+  }
+}
+
+function showError(msg) {
+  const el = document.getElementById('loginError');
+  el.textContent = msg; el.style.display = 'block';
+  setTimeout(() => el.style.display = 'none', 4000);
+}
+
+async function doLogout() {
+  if(app) await app.auth().signOut();
+  document.getElementById('appPage').classList.remove('active');
+  document.getElementById('loginPage').classList.add('active');
+}
+
+// ====== NAVIGATION ======
+async function switchPage(page) {
+  currentPage = page;
+  document.querySelectorAll('.side-item').forEach(el => el.classList.toggle('active', el.dataset.page === page));
+  const main = document.getElementById('mainContent');
+
+  switch(page) {
+    case 'dashboard': await renderDashboard(main); break;
+    case 'teachers': await renderTeachers(main); break;
+    case 'consultations': await renderConsultations(main); break;
+    case 'banners': await renderBanners(main); break;
+    case 'activities': await renderActivities(main); break;
+    case 'add-teacher': await renderAddTeacher(main); break;
+  }
+}
+
+// ====== TOAST ======
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+// ====== UTILS ======
+function fmtDate(d) { if(!d) return ''; const t = new Date(d); return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')+' '+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0'); }
+function fmtNum(n) { if(n>=1000) return (n/1000).toFixed(1)+'k'; return String(n); }
+const statusMap = { pending:'待处理', contacted:'已联系', matched:'已对接', rejected:'已拒绝' };
+const auditMap = { pending:'待审核', approved:'已通过', rejected:'已拒绝' };
+
+// ====== DASHBOARD ======
+async function renderDashboard(main) {
+  const [tCount, tPending, cPending, cTotal] = await Promise.all([
+    db.collection('teachers').count(),
+    db.collection('teachers').where({audit_status:'pending'}).count(),
+    db.collection('consultations').where({status:'pending'}).count(),
+    db.collection('consultations').count()
+  ]);
+
+  main.innerHTML = `
+    <h1 class="page-title">数据概览</h1>
+    <p class="page-sub">艺百艺音乐运营数据中心</p>
+    <div class="stat-grid">
+      <div class="stat-card"><div class="stat-num">${tCount.total}</div><div class="stat-label">老师总数</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:var(--warn)">${tPending.total}</div><div class="stat-label">待审核老师</div></div>
+      <div class="stat-card"><div class="stat-num">${cTotal.total}</div><div class="stat-label">咨询总数</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:var(--warn)">${cPending.total}</div><div class="stat-label">待处理咨询</div></div>
+    </div>
+    <p style="margin-top:32px;font-size:14px;color:var(--muted);text-align:center;">👈 点击左侧菜单管理对应内容</p>`;
+}
+
+// ====== TEACHERS ======
+let teacherTab = 'pending';
+async function renderTeachers(main) {
+  const res = await db.collection('teachers').orderBy('created_at','desc').limit(50).get();
+  const list = res.data || [];
+  const counts = { all: list.length, pending: list.filter(t=>t.audit_status==='pending').length, approved: list.filter(t=>t.audit_status==='approved').length, rejected: list.filter(t=>t.audit_status==='rejected').length };
+  const filtered = teacherTab === 'all' ? list : list.filter(t=>t.audit_status===teacherTab);
+
+  main.innerHTML = `
+    <h1 class="page-title">老师审核</h1>
+    <p class="page-sub">审核教师入驻申请，管理老师上下架</p>
+    <div class="tabs">
+      ${['all','pending','approved','rejected'].map(k=>`<button class="tab ${teacherTab===k?'active':''}" onclick="teacherTab='${k}';switchPage('teachers')">${k==='all'?'全部':(k==='pending'?'待审核':k==='approved'?'已通过':'已拒绝')}<span class="count">${counts[k]}</span></button>`).join('')}
+    </div>
+    <div class="data-table">
+      <table>
+        <thead><tr><th>姓名</th><th>乐器</th><th>教龄</th><th>地点</th><th>状态</th><th>申请时间</th><th>操作</th></tr></thead>
+        <tbody>${filtered.length === 0 ? `<tr><td colspan="7"><div class="empty"><p>暂无数据</p></div></td></tr>` : filtered.map(t=>`
+          <tr>
+            <td><strong>${t.name||'未填写'}</strong></td>
+            <td>${(t.instruments||'').split(',')[0]||'-'}</td>
+            <td>${t.teach_years||0}年</td>
+            <td>${t.location||'-'}</td>
+            <td><span class="badge badge-${t.audit_status}">${auditMap[t.audit_status]||t.audit_status}</span></td>
+            <td style="font-size:12px;color:var(--muted)">${fmtDate(t.created_at)}</td>
+            <td style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn btn-sm btn-outline" onclick="viewTeacher('${t._id}')">查看</button>
+              ${t.audit_status==='pending'?`
+                <button class="btn btn-sm btn-success" onclick="approveTeacher('${t._id}')">通过</button>
+                <button class="btn btn-sm btn-danger" onclick="showRejectModal('${t._id}','${t.name}')">拒绝</button>
+              `:''}
+              ${t.audit_status==='approved'?`
+                <button class="btn btn-sm btn-outline" onclick="toggleListing('${t._id}','${t.listing_status}')">${t.listing_status==='listed'?'下架':'上架'}</button>
+              `:''}
+            </td>
+          </tr>`).join('')}</tbody>
+      </table>
+    </div>`;
+}
+
+async function viewTeacher(id) {
+  const t = (await db.collection('teachers').doc(id).get()).data;
+  if(!t) return toast('未找到该老师');
+  document.getElementById('modalContainer').innerHTML = `
+    <div class="modal-overlay" onclick="this.remove()"><div class="modal-box" onclick="event.stopPropagation()">
+      <h2>${t.name||'老师'} - 详情</h2>
+      ${t.avatar?`<img src="${t.avatar}" style="width:100px;height:100px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 16px;">`:''}
+      <p><strong>乐器:</strong> ${t.instruments||'-'}</p>
+      <p><strong>教龄:</strong> ${t.teach_years||0}年</p>
+      <p><strong>学历:</strong> ${t.education||'-'}</p>
+      <p><strong>地点:</strong> ${t.location||'-'}</p>
+      <p><strong>性别:</strong> ${t.gender==='male'?'男':t.gender==='female'?'女':'-'}</p>
+      <p><strong>简介:</strong> ${t.introduction||'-'}</p>
+      <p><strong>获奖:</strong> ${t.awards||'-'}</p>
+      <p><strong>手机:</strong> ${t.phone||'-'}</p>
+      ${t.course_plans&&t.course_plans.length>0?`<p><strong>课程:</strong> ${t.course_plans.map(p=>p.name+' ¥'+p.price).join(', ')}</p>`:''}
+      ${t.certificates&&t.certificates.length>0?`<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">${t.certificates.map(c=>`<img src="${c}" style="width:120px;height:160px;object-fit:cover;border-radius:8px;border:1px solid var(--border)">`).join('')}</div>`:''}
+      <div class="modal-actions"><button class="btn btn-outline" onclick="document.getElementById('modalContainer').innerHTML=''">关闭</button></div>
+    </div></div>`;
+}
+
+async function approveTeacher(id) {
+  if(!confirm('确认通过该老师的审核?')) return;
+  await db.collection('teachers').doc(id).update({audit_status:'approved',listing_status:'listed',updated_at:new Date()});
+  toast('已通过审核'); switchPage('teachers');
+}
+
+function showRejectModal(id, name) {
+  document.getElementById('modalContainer').innerHTML = `
+    <div class="modal-overlay" id="rejectOverlay"><div class="modal-box">
+      <h2>拒绝原因 - ${name}</h2>
+      <div class="quick-reasons" id="reasons">
+        ${['资质证书不完整','证件信息不清晰','个人简介不详细','教学经验不足','不符合平台要求'].map(r=>`<div class="quick-reason" onclick="selReason(this,'${r}')">${r}</div>`).join('')}
+      </div>
+      <textarea id="rejectReason" placeholder="请输入拒绝原因..."></textarea>
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="document.getElementById('rejectOverlay').remove()">取消</button>
+        <button class="btn btn-danger" onclick="confirmReject('${id}')">确认拒绝</button>
+      </div>
+    </div></div>`;
+}
+function selReason(el, reason) {
+  document.querySelectorAll('.quick-reason').forEach(r=>r.classList.remove('sel'));
+  el.classList.add('sel');
+  document.getElementById('rejectReason').value = reason;
+}
+async function confirmReject(id) {
+  const reason = document.getElementById('rejectReason').value.trim();
+  if(!reason) return toast('请填写拒绝原因');
+  await db.collection('teachers').doc(id).update({audit_status:'rejected',reject_reason:reason,updated_at:new Date()});
+  document.getElementById('rejectOverlay').remove();
+  toast('已拒绝'); switchPage('teachers');
+}
+async function toggleListing(id, current) {
+  const newStatus = current === 'listed' ? 'delisted' : 'listed';
+  await db.collection('teachers').doc(id).update({listing_status:newStatus,updated_at:new Date()});
+  toast(newStatus==='listed'?'已上架':'已下架'); switchPage('teachers');
+}
+
+// ====== CONSULTATIONS ======
+let consultTab = 'pending';
+async function renderConsultations(main) {
+  const res = await db.collection('consultations').orderBy('created_at','desc').limit(100).get();
+  const list = res.data || [];
+  const counts = { all: list.length, pending: list.filter(c=>c.status==='pending').length, contacted: list.filter(c=>c.status==='contacted').length, matched: list.filter(c=>c.status==='matched').length };
+  const filtered = consultTab === 'all' ? list : list.filter(c=>c.status===consultTab);
+
+  // Enrich with teacher names
+  for(const c of filtered) {
+    if(c.teacher_id && !c._teacherName) {
+      try { const t = await db.collection('teachers').doc(c.teacher_id).get(); c._teacherName = t.data?.name||''; } catch(e) { c._teacherName = ''; }
+    }
+  }
+
+  main.innerHTML = `
+    <h1 class="page-title">咨询管理</h1>
+    <p class="page-sub">处理学生咨询，跟踪对接状态</p>
+    <div class="tabs">
+      ${['all','pending','contacted','matched'].map(k=>`<button class="tab ${consultTab===k?'active':''}" onclick="consultTab='${k}';switchPage('consultations')">${k==='all'?'全部':statusMap[k]}<span class="count">${counts[k]}</span></button>`).join('')}
+    </div>
+    <div class="data-table">
+      <table>
+        <thead><tr><th>学生</th><th>手机号</th><th>咨询老师</th><th>乐器</th><th>状态</th><th>时间</th><th>操作</th></tr></thead>
+        <tbody>${filtered.length===0?`<tr><td colspan="7"><div class="empty"><p>暂无数据</p></div></td></tr>`:filtered.map(c=>`
+          <tr>
+            <td><strong>${c.student_name||'-'}</strong></td>
+            <td>${c.phone||'-'}</td>
+            <td>${c._teacherName||'-'}</td>
+            <td>${c.instrument||'-'}</td>
+            <td><span class="badge badge-${c.status}">${statusMap[c.status]||c.status}</span></td>
+            <td style="font-size:12px;color:var(--muted)">${fmtDate(c.created_at)}</td>
+            <td style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn btn-sm btn-outline" onclick="viewConsult('${c._id}')">详情</button>
+              ${c.status==='pending'?`<button class="btn btn-sm btn-success" onclick="updateConsultStatus('${c._id}','contacted')">标记已联系</button>`:''}
+              ${c.status==='contacted'?`<button class="btn btn-sm btn-gold" onclick="updateConsultStatus('${c._id}','matched')">标记已对接</button>`:''}
+            </td>
+          </tr>`).join('')}</tbody>
+      </table>
+    </div>`;
+}
+
+async function viewConsult(id) {
+  const c = (await db.collection('consultations').doc(id).get()).data;
+  if(!c) return;
+  let tName = ''; try { tName = (await db.collection('teachers').doc(c.teacher_id).get()).data?.name||''; } catch(e){}
+  document.getElementById('modalContainer').innerHTML = `
+    <div class="modal-overlay" onclick="this.remove()"><div class="modal-box" onclick="event.stopPropagation()">
+      <h2>咨询详情</h2>
+      <p><strong>学生:</strong> ${c.student_name||'-'}</p>
+      <p><strong>手机:</strong> ${c.phone||'-'}</p>
+      <p><strong>咨询老师:</strong> ${tName||'-'}</p>
+      <p><strong>想学乐器:</strong> ${c.instrument||'-'}</p>
+      <p><strong>备注:</strong> ${c.note||'无'}</p>
+      <p><strong>状态:</strong> <span class="badge badge-${c.status}">${statusMap[c.status]}</span></p>
+      <p><strong>跟进备注:</strong> ${c.follow_note||'无'}</p>
+      <p><strong>提交时间:</strong> ${fmtDate(c.created_at)}</p>
+      <div class="form-group"><label>添加跟进备注</label><textarea id="followNote">${c.follow_note||''}</textarea></div>
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="document.getElementById('modalContainer').innerHTML=''">关闭</button>
+        <button class="btn btn-primary" onclick="saveFollowNote('${c._id}')">保存备注</button>
+      </div>
+    </div></div>`;
+}
+async function saveFollowNote(id) {
+  const note = document.getElementById('followNote').value;
+  await db.collection('consultations').doc(id).update({follow_note:note,updated_at:new Date()});
+  document.getElementById('modalContainer').innerHTML = '';
+  toast('备注已保存');
+}
+async function updateConsultStatus(id, status) {
+  await db.collection('consultations').doc(id).update({status,updated_at:new Date()});
+  toast('状态已更新'); switchPage('consultations');
+}
+
+// ====== BANNERS ======
+async function renderBanners(main) {
+  const res = await db.collection('banners').orderBy('sort_order','asc').get();
+  const list = res.data || [];
+  main.innerHTML = `
+    <h1 class="page-title">轮播图管理</h1>
+    <p class="page-sub">管理首页轮播Banner，支持排序和上下架</p>
+    <button class="btn btn-primary" style="margin-bottom:16px" onclick="showBannerForm()">＋ 新增轮播图</button>
+    <div class="data-table">
+      <table>
+        <thead><tr><th>预览</th><th>标题</th><th>排序</th><th>状态</th><th>操作</th></tr></thead>
+        <tbody>${list.length===0?`<tr><td colspan="5"><div class="empty"><p>暂无轮播图</p></div></td></tr>`:list.map(b=>`
+          <tr>
+            <td><img src="${b.image_url}" style="width:120px;height:60px;object-fit:cover;border-radius:6px;border:1px solid var(--border)"></td>
+            <td>${b.title||'-'}</td>
+            <td>${b.sort_order}</td>
+            <td><span class="badge ${b.is_active?'badge-approved':'badge-rejected'}">${b.is_active?'已上架':'已下架'}</span></td>
+            <td style="display:flex;gap:8px">
+              <button class="btn btn-sm btn-outline" onclick="showBannerForm('${b._id}')">编辑</button>
+              <button class="btn btn-sm ${b.is_active?'btn-outline':'btn-success'}" onclick="toggleBanner('${b._id}',${b.is_active})">${b.is_active?'下架':'上架'}</button>
+              <button class="btn btn-sm btn-danger" onclick="deleteBanner('${b._id}')">删除</button>
+            </td>
+          </tr>`).join('')}</tbody>
+      </table>
+    </div>`;
+}
+
+function showBannerForm(id) {
+  const isEdit = !!id;
+  const title = isEdit ? '编辑轮播图' : '新增轮播图';
+  // If editing, fetch data
+  let formHTML = `
+    <div class="modal-overlay" id="bannerForm"><div class="modal-box">
+      <h2>${title}</h2>
+      <div id="bannerFormInner">
+        <p style="color:var(--muted);font-size:14px">加载中...</p>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="document.getElementById('bannerForm').remove()">取消</button>
+        <button class="btn btn-primary" id="bannerSaveBtn" onclick="saveBanner('${id||''}')">保存</button>
+      </div>
+    </div></div>`;
+  document.getElementById('modalContainer').innerHTML = formHTML;
+  loadBannerFormData(id);
+}
+async function loadBannerFormData(id) {
+  let data = { image_url:'', title:'', link_url:'/pages/teachers/list', sort_order:1, is_active:true };
+  if(id) {
+    const res = await db.collection('banners').doc(id).get();
+    if(res.data) data = res.data;
+  }
+  document.getElementById('bannerFormInner').innerHTML = `
+    <div class="form-group"><label>图片URL</label><input id="bf_url" value="${data.image_url||''}" placeholder="https://..."></div>
+    <div class="form-group"><label>标题</label><input id="bf_title" value="${data.title||''}" placeholder="Banner标题"></div>
+    <div class="form-group"><label>跳转链接</label><input id="bf_link" value="${data.link_url||''}" placeholder="/pages/teachers/list"></div>
+    <div class="form-group"><label>排序 (数字越小越靠前)</label><input id="bf_sort" type="number" value="${data.sort_order||1}"></div>
+    <div class="form-group"><label><input type="checkbox" id="bf_active" ${data.is_active!==false?'checked':''}> 上架</label></div>`;
+}
+async function saveBanner(id) {
+  const data = {
+    image_url: document.getElementById('bf_url').value,
+    title: document.getElementById('bf_title').value,
+    link_url: document.getElementById('bf_link').value,
+    link_type: 'miniprogram',
+    sort_order: parseInt(document.getElementById('bf_sort').value)||1,
+    is_active: document.getElementById('bf_active').checked
+  };
+  if(!data.image_url||!data.title) return toast('请填写图片URL和标题');
+  if(id) {
+    await db.collection('banners').doc(id).update({...data,updated_at:new Date()});
+  } else {
+    await db.collection('banners').add({...data,created_at:new Date(),updated_at:new Date()});
+  }
+  document.getElementById('bannerForm').remove();
+  toast('保存成功'); switchPage('banners');
+}
+async function toggleBanner(id, current) {
+  await db.collection('banners').doc(id).update({is_active:!current,updated_at:new Date()});
+  toast('状态已更新'); switchPage('banners');
+}
+async function deleteBanner(id) {
+  if(!confirm('确认删除该轮播图?')) return;
+  await db.collection('banners').doc(id).remove();
+  toast('已删除'); switchPage('banners');
+}
+
+// ====== ACTIVITIES ======
+async function renderActivities(main) {
+  const res = await db.collection('activities').orderBy('sort_order','asc').get();
+  const list = res.data || [];
+  main.innerHTML = `
+    <h1 class="page-title">活动管理</h1>
+    <p class="page-sub">管理精彩活动，配置封面图和跳转链接</p>
+    <button class="btn btn-primary" style="margin-bottom:16px" onclick="showActivityForm()">＋ 新增活动</button>
+    <div class="data-table">
+      <table>
+        <thead><tr><th>预览</th><th>标题</th><th>描述</th><th>排序</th><th>状态</th><th>操作</th></tr></thead>
+        <tbody>${list.length===0?`<tr><td colspan="6"><div class="empty"><p>暂无活动</p></div></td></tr>`:list.map(a=>`
+          <tr>
+            <td><img src="${a.cover_image}" style="width:80px;height:80px;object-fit:cover;border-radius:8px;border:1px solid var(--border)"></td>
+            <td><strong>${a.title||'-'}</strong></td>
+            <td style="max-width:200px;font-size:13px;color:var(--muted)">${a.description||'-'}</td>
+            <td>${a.sort_order}</td>
+            <td><span class="badge ${a.is_active?'badge-approved':'badge-rejected'}">${a.is_active?'已上架':'已下架'}</span></td>
+            <td style="display:flex;gap:8px">
+              <button class="btn btn-sm btn-outline" onclick="showActivityForm('${a._id}')">编辑</button>
+              <button class="btn btn-sm ${a.is_active?'btn-outline':'btn-success'}" onclick="toggleActivity('${a._id}',${a.is_active})">${a.is_active?'下架':'上架'}</button>
+              <button class="btn btn-sm btn-danger" onclick="deleteActivity('${a._id}')">删除</button>
+            </td>
+          </tr>`).join('')}</tbody>
+      </table>
+    </div>`;
+}
+
+function showActivityForm(id) {
+  const isEdit = !!id;
+  document.getElementById('modalContainer').innerHTML = `
+    <div class="modal-overlay" id="actForm"><div class="modal-box">
+      <h2>${isEdit?'编辑活动':'新增活动'}</h2>
+      <div id="actFormInner"><p style="color:var(--muted)">加载中...</p></div>
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="document.getElementById('actForm').remove()">取消</button>
+        <button class="btn btn-primary" onclick="saveActivity('${id||''}')">保存</button>
+      </div>
+    </div></div>`;
+  loadActivityFormData(id);
+}
+async function loadActivityFormData(id) {
+  let data = { cover_image:'', title:'', description:'', link_url:'/pages/activities/list', sort_order:1, is_active:true };
+  if(id) { const res = await db.collection('activities').doc(id).get(); if(res.data) data = res.data; }
+  document.getElementById('actFormInner').innerHTML = `
+    <div class="form-group"><label>封面图URL</label><input id="af_cover" value="${data.cover_image||''}" placeholder="https://..."></div>
+    <div class="form-group"><label>标题</label><input id="af_title" value="${data.title||''}" placeholder="活动标题"></div>
+    <div class="form-group"><label>描述</label><input id="af_desc" value="${data.description||''}" placeholder="简短描述"></div>
+    <div class="form-group"><label>跳转链接</label><input id="af_link" value="${data.link_url||''}" placeholder="/pages/activities/list"></div>
+    <div class="form-group"><label>排序</label><input id="af_sort" type="number" value="${data.sort_order||1}"></div>
+    <div class="form-group"><label><input type="checkbox" id="af_active" ${data.is_active!==false?'checked':''}> 上架</label></div>`;
+}
+async function saveActivity(id) {
+  const data = {
+    cover_image: document.getElementById('af_cover').value,
+    title: document.getElementById('af_title').value,
+    description: document.getElementById('af_desc').value,
+    link_url: document.getElementById('af_link').value,
+    link_type: 'miniprogram',
+    sort_order: parseInt(document.getElementById('af_sort').value)||1,
+    is_active: document.getElementById('af_active').checked
+  };
+  if(!data.title) return toast('请填写标题');
+  if(id) {
+    await db.collection('activities').doc(id).update({...data,updated_at:new Date()});
+  } else {
+    await db.collection('activities').add({...data,created_at:new Date(),updated_at:new Date()});
+  }
+  document.getElementById('actForm').remove();
+  toast('保存成功'); switchPage('activities');
+}
+async function toggleActivity(id, current) {
+  await db.collection('activities').doc(id).update({is_active:!current,updated_at:new Date()});
+  toast('状态已更新'); switchPage('activities');
+}
+async function deleteActivity(id) {
+  if(!confirm('确认删除该活动?')) return;
+  await db.collection('activities').doc(id).remove();
+  toast('已删除'); switchPage('activities');
+}
+
+// ====== ADD TEACHER ======
+let addTeacherMedia = []; // { url, type:'image'|'video' }
+let addTeacherCerts = [];
+
+async function renderAddTeacher(main) {
+  addTeacherMedia = []; addTeacherCerts = [];
+  main.innerHTML = `<h1 class="page-title">手动添加老师</h1><p class="page-sub">直接在后台录入老师信息，拖拽上传图片/视频（每项最多6个）</p>
+    <div id="addTeacherForm" style="max-width:720px"></div>
+    <div style="margin-top:20px;display:flex;gap:12px">
+      <button class="btn btn-primary" onclick="saveNewTeacher()" style="padding:12px 48px">保存老师</button>
+      <button class="btn btn-outline" onclick="addTeacherCerts=[];addTeacherMedia=[];switchPage('add-teacher')">重置</button>
+    </div>`;
+  renderAddTeacherForm();
+}
+
+function renderAddTeacherForm() {
+  const f = document.getElementById('addTeacherForm');
+  f.innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div class="form-group"><label>姓名 *</label><input id="at_name" placeholder="真实姓名"></div>
+      <div class="form-group"><label>手机号 *</label><input id="at_phone" placeholder="11位手机号"></div>
+      <div class="form-group"><label>性别</label><select id="at_gender"><option value="">请选择</option><option value="male">男</option><option value="female">女</option></select></div>
+      <div class="form-group"><label>教龄（年）</label><input id="at_years" type="number" value="3" min="0" max="50"></div>
+    </div>
+    <div class="form-group"><label>学历背景</label><input id="at_edu" placeholder="例如：中央音乐学院 钢琴硕士"></div>
+    <div class="form-group"><label>所在城市</label><input id="at_location" placeholder="例如：北京市朝阳区"></div>
+    <div class="form-group"><label>教授乐器 *（可多选）</label>
+      <div class="instruments-grid" id="at_instruments">${'钢琴,吉他,小提琴,声乐,古筝,架子鼓,二胡,琵琶,长笛,乐理,作曲,大提琴,萨克斯'.split(',').map(s=>`<div class="instrument-chip" onclick="this.classList.toggle('sel')">${s}</div>`).join('')}</div>
+    </div>
+    <div class="form-group"><label>个人简介</label><textarea id="at_intro" rows="3" placeholder="介绍教学背景和风格..."></textarea></div>
+    <div class="form-group"><label>所获奖项</label><textarea id="at_awards" rows="2" placeholder="例如：2023年全国钢琴比赛金奖"></textarea></div>
+
+    <div class="form-group"><label>课程方案（至少一个）</label>
+      <div id="at_courses"><div class="course-plan-row"><input placeholder="课程名称" id="cp_name_0"><input placeholder="价格(元)" type="number" id="cp_price_0" value="200"><input placeholder="时长(分钟)" type="number" id="cp_dur_0" value="60"><input placeholder="描述" id="cp_desc_0"></div></div>
+      <button class="btn btn-sm btn-outline" style="margin-top:8px" onclick="addCoursePlan()">＋ 添加课程</button>
+    </div>
+
+    ${uploadSectionHTML('证书上传（身份证、教师资格证等）', 'certs', addTeacherCerts, 6)}
+    ${uploadSectionHTML('教学展示（照片或视频）', 'media', addTeacherMedia, 6)}
+  `;
+  // Bind drop events after render
+  setTimeout(bindDropZones, 100);
+}
+
+function uploadSectionHTML(title, type, items, max) {
+  const previews = items.map((item,i) => `
+    <div class="upload-item ${item.type==='video'?'video':''}">
+      <img src="${item.url}" alt="preview">
+      <button class="del-btn" onclick="removeUpload('${type}',${i})">×</button>
+    </div>`).join('');
+  return `
+    <div class="form-group"><label>${title}（${items.length}/${max}）</label>
+      <div class="drop-zone" data-upload-type="${type}" ondragover="event.preventDefault();this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="handleDrop(event,'${type}')" onclick="document.getElementById('file_${type}').click()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <p>拖拽图片/视频到此处，或点击上传</p>
+        <p style="font-size:11px;color:var(--muted);margin-top:4px">支持 JPG/PNG/MP4，每文件不超过10MB</p>
+      </div>
+      <input type="file" id="file_${type}" accept="image/*,video/mp4" multiple style="display:none" onchange="handleFiles(this,'${type}')">
+      ${items.length>0?`<div class="upload-preview">${previews}</div>`:''}
+      <div class="upload-progress" id="progress_${type}"><div class="upload-progress-bar" id="progressBar_${type}"></div></div>
+    </div>`;
+}
+
+function bindDropZones() {
+  // Drops are handled by inline ondragover/ondrop on the drop-zone divs
+}
+
+function handleDrop(e, type) {
+  e.preventDefault(); e.currentTarget.classList.remove('drag-over');
+  const files = Array.from(e.dataTransfer.files);
+  processUploadFiles(files, type);
+}
+
+function handleFiles(input, type) {
+  const files = Array.from(input.files);
+  processUploadFiles(files, type);
+  input.value = '';
+}
+
+async function processUploadFiles(files, type) {
+  const arr = type === 'certs' ? addTeacherCerts : addTeacherMedia;
+  const max = 6;
+  if (arr.length >= max) { toast(`最多上传${max}个文件`); return; }
+  const toUpload = files.slice(0, max - arr.length);
+  const progressBar = document.getElementById('progressBar_' + type);
+  const total = toUpload.length; let done = 0;
+
+  for (const file of toUpload) {
+    // Show preview immediately via FileReader
+    const isVideo = file.type.startsWith('video/');
+    if (isVideo) {
+      arr.push({ url: URL.createObjectURL(file), type: 'video', _file: file });
+    } else {
+      const reader = new FileReader();
+      const base64 = await new Promise(r => { reader.onload = e => r(e.target.result); reader.readAsDataURL(file); });
+      arr.push({ url: base64, type: 'image', _file: file });
+    }
+    done++;
+    progressBar.style.width = (done/total*100)+'%';
+    renderAddTeacherForm();
+
+    // Upload to CloudBase storage
+    try {
+      const cloudPath = `teachers/${type}/${Date.now()}_${file.name}`;
+      const uploadRes = await app.uploadFile({ cloudPath, filePath: file });
+      if(uploadRes.fileID) {
+        const urlRes = await app.getTempFileURL({ fileList: [uploadRes.fileID] });
+        const permanentUrl = urlRes.fileList[0]?.tempFileURL || uploadRes.fileID;
+        if (type === 'certs') addTeacherCerts[addTeacherCerts.length-1].url = permanentUrl;
+        else addTeacherMedia[addTeacherMedia.length-1].url = permanentUrl;
+      }
+    } catch(e) { console.error('Upload failed, using base64 fallback:', e.message); }
+    renderAddTeacherForm();
+  }
+  progressBar.style.width = '0%';
+}
+
+function removeUpload(type, index) {
+  const arr = type === 'certs' ? addTeacherCerts : addTeacherMedia;
+  arr.splice(index, 1);
+  renderAddTeacherForm();
+}
+
+let addTeacherCourseCount = 1;
+function addCoursePlan() {
+  addTeacherCourseCount++;
+  const div = document.createElement('div');
+  div.className = 'course-plan-row';
+  div.innerHTML = `<input placeholder="课程名称" id="cp_name_${addTeacherCourseCount-1}"><input placeholder="价格(元)" type="number" id="cp_price_${addTeacherCourseCount-1}" value="200"><input placeholder="时长(分钟)" type="number" id="cp_dur_${addTeacherCourseCount-1}" value="60"><input placeholder="描述" id="cp_desc_${addTeacherCourseCount-1}">`;
+  document.getElementById('at_courses').appendChild(div);
+}
+
+async function saveNewTeacher() {
+  const name = document.getElementById('at_name')?.value?.trim();
+  const phone = document.getElementById('at_phone')?.value?.trim();
+  const instruments = Array.from(document.querySelectorAll('#at_instruments .instrument-chip.sel')).map(el=>el.textContent.trim());
+  if(!name) return toast('请填写姓名');
+  if(!phone || !/^1[3-9]\d{9}$/.test(phone)) return toast('请填写正确的手机号');
+  if(instruments.length===0) return toast('请至少选择一个乐器');
+
+  const coursePlans = [];
+  for(let i=0;i<addTeacherCourseCount;i++) {
+    const cn = document.getElementById('cp_name_'+i)?.value?.trim();
+    const cp = parseInt(document.getElementById('cp_price_'+i)?.value)||0;
+    if(cn&&cp>0) coursePlans.push({ name:cn, price:cp, duration:parseInt(document.getElementById('cp_dur_'+i)?.value)||60, desc:document.getElementById('cp_desc_'+i)?.value?.trim()||'' });
+  }
+  if(coursePlans.length===0) return toast('请至少添加一个课程方案');
+
+  try {
+    const now = new Date();
+    const doc = {
+      name, phone,
+      gender: document.getElementById('at_gender')?.value||'',
+      instruments: instruments.join(','),
+      teach_years: parseInt(document.getElementById('at_years')?.value)||0,
+      education: document.getElementById('at_edu')?.value?.trim()||'',
+      location: document.getElementById('at_location')?.value?.trim()||'',
+      introduction: document.getElementById('at_intro')?.value?.trim()||'',
+      awards: document.getElementById('at_awards')?.value?.trim()||'',
+      course_plans: coursePlans,
+      certificates: addTeacherCerts.map(c=>c.url),
+      media: addTeacherMedia.map(m=>({url:m.url,type:m.type})),
+      audit_status: 'approved',
+      listing_status: 'listed',
+      like_count: 0,
+      student_count: 0,
+      user_id: '',
+      created_at: now,
+      updated_at: now
+    };
+    await db.collection('teachers').add(doc);
+    toast('老师添加成功！');
+    addTeacherCerts=[]; addTeacherMedia=[]; addTeacherCourseCount=1;
+    renderAddTeacherForm();
+  } catch(e) {
+    toast('保存失败: ' + (e.message||'未知错误'));
+  }
+}
+
+// ====== KEYBOARD SHORTCUT ======
+document.addEventListener('keydown', e => { if(e.key === 'Enter' && document.getElementById('loginPage').classList.contains('active')) doLogin(); });
+</script>
+</body>
+</html>
